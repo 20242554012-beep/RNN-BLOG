@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A beginner-friendly, visual guide to Recurrent Neural Networks with interactive sequence diagrams and a complete Python implementation.">
+<title>Recurrent Neural Networks | DS Notes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#172338;--muted:#718096;--navy:#101827;--panel:#1a2940;--purple:#9878ff;--cyan:#54d4c8;--line:#e7ebf1;--soft:#f5f7fb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.7}.wrap{width:min(1100px,calc(100% - 42px));margin:auto}
+.top{height:72px;position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 max(21px,calc((100vw - 1100px)/2))}
+.brand{font:800 15px Manrope;letter-spacing:1px;text-decoration:none;color:var(--ink)}.brand b{color:#9275f2}.top nav{display:flex;gap:19px}.top nav a{font-size:11px;text-decoration:none;color:#65748a;font-weight:700}.top nav a:hover{color:#8768ed}.menu{display:none;border:0;background:none;font-size:23px}
+.hero{background:var(--navy);color:white;overflow:hidden}.hero-inner{min-height:520px;display:grid;grid-template-columns:1.05fr .95fr;gap:35px;align-items:center;padding-block:65px}
+.eyebrow{font:10px 'DM Mono';letter-spacing:1.5px;color:#a995ff}.hero h1{font:800 clamp(43px,6vw,70px)/1.1 Manrope;letter-spacing:-3px;margin:20px 0}.grad{background:linear-gradient(100deg,#a48aff,#5be0d1);color:transparent;background-clip:text}.hero p{color:#b5c0d0;max-width:570px;font-size:15px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.btn{display:inline-block;padding:12px 18px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700}.primary{background:#9275f2;color:white}.secondary{border:1px solid #48556a;color:#e1e7f0}.hero-note{font-size:10px!important;color:#8290a5!important;margin-top:26px}
+.sequence-art{height:350px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#263554,transparent 70%)}.sequence-art svg{width:100%;height:100%;position:absolute}.sequence-art line,.sequence-art path{stroke:#9e8af4;stroke-width:2;fill:none;opacity:.8}.step{position:absolute;width:58px;height:58px;border-radius:15px;background:#273852;border:2px solid #a48aff;display:grid;place-items:center;color:#e4ddff;font:12px 'DM Mono';box-shadow:0 0 22px #9275f244}.s1{left:4%;top:43%}.s2{left:27%;top:43%;border-color:#5bd9ce}.s3{left:50%;top:43%;border-color:#5bd9ce}.s4{right:4%;top:43%;background:#3d3267;border-color:#b49bff}.memory{position:absolute;left:34%;top:76%;font:10px 'DM Mono';color:#65d9ce}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);padding:22px 0}.stats div{padding:4px 20px;border-right:1px solid var(--line)}.stats div:first-child{padding-left:0}.stats div:last-child{border:0}.stats strong{display:block;font:800 24px Manrope;color:#8b6eef}.stats span{font-size:11px;color:#8290a3}
+.section{padding-block:78px}.head{display:flex;align-items:end;justify-content:space-between;margin-bottom:32px}.head h2{font:800 clamp(28px,4vw,40px)/1.2 Manrope;letter-spacing:-1.5px;margin:8px 0 0}.index{font:10px 'DM Mono';color:#a1aaba}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}.prose p{font-size:14px;color:#68778c}.definition{background:#172338;color:white;border-radius:14px;padding:28px;box-shadow:0 14px 35px #17233820}.definition small{font:10px 'DM Mono';color:#ae9aff;letter-spacing:1px}.definition p{font:600 17px/1.7 Manrope}.definition footer{border-top:1px solid #ffffff25;padding-top:13px;color:#5bd9ce;font-size:11px}
+.callout{background:#f4f1ff;border-left:3px solid #9275f2;padding:14px 17px;border-radius:7px;color:#5f6380;font-size:12px;margin-top:20px}.sub{margin:48px 0 18px}.sub h3{font:700 22px Manrope;margin:0}.sub p{font-size:12px;color:#8490a2;margin:4px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{border:1px solid var(--line);border-radius:11px;padding:21px}.ico{font-size:23px;color:#8d70ef}.card h3{font:700 15px Manrope;margin:9px 0 4px}.card p{font-size:12px;color:#758297;margin:0}
+.dark{background:var(--navy);color:white}.dark .head h2{color:white}.dark .index{color:#8290a5}.concepts{display:grid;grid-template-columns:1fr 1fr;gap:15px}.concept{background:#1a2940;border:1px solid #30415c;border-radius:12px;padding:25px}.concept h3{font:700 19px Manrope}.concept p{font-size:12px;color:#b0bdcf}.formula{background:#111e31;border-radius:8px;padding:18px;text-align:center;font:13px 'DM Mono';color:#bdaeff;margin-top:17px}
+.flow{display:flex;align-items:center;gap:10px;margin-top:24px;padding:20px;background:#1a2940;border-radius:10px;justify-content:space-between}.flow span{font-size:11px;font-weight:700}.flow b{color:#60d8ce}
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.type{padding:23px;border:1px solid var(--line);border-radius:11px}.type h3{font:700 16px Manrope;margin:0 0 7px}.type p{font-size:12px;color:#758297;margin:0}.type small{font:10px 'DM Mono';color:#8c70ed}
+.interactive{background:#172338;color:white;border-radius:14px;padding:25px;margin-top:25px;display:grid;grid-template-columns:.8fr 1.2fr;gap:25px;align-items:center}.interactive h3{font:700 20px Manrope;margin:8px 0}.interactive p{font-size:12px;color:#b1bdcf}.interactive input{width:100%;accent-color:#9c83ff}.output{font:800 30px Manrope;color:#62dacf}.sequence-demo{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:130px}.token{border:1px solid #61718a;background:#22344f;border-radius:9px;padding:13px 15px;text-align:center;font:12px 'DM Mono';min-width:65px}.token.active{border-color:#65d9ce;box-shadow:0 0 18px #54d4c855}.token small{display:block;color:#aebbd0;font-size:9px}.demo-controls{display:flex;gap:10px;align-items:center;margin-top:14px}.demo-controls button{border:1px solid #65748a;background:#263852;color:white;padding:8px 13px;border-radius:7px;cursor:pointer}.demo-status{font:11px 'DM Mono';color:#65d9ce}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.apps article{border:1px solid var(--line);border-radius:11px;padding:22px}.apps article>span{font-size:25px}.apps h3{font:700 15px Manrope;margin:10px 0 5px}.apps p{font-size:12px;color:#758297}.apps small{font:9px 'DM Mono';color:#8c70ed}
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pros>div{background:white;border:1px solid var(--line);border-radius:12px;padding:25px}.pros h3{font:700 19px Manrope}.pros li{font-size:12px;color:#6f7d91;margin:10px 0}.soft{background:var(--soft)}
+.codegrid{display:grid;grid-template-columns:1fr 240px;gap:15px}.code{background:#111b2c;border-radius:11px;overflow:hidden}.codehead{background:#1c2a40;color:#b9c6d8;padding:12px 16px;display:flex;justify-content:space-between;font:10px 'DM Mono'}.codehead button{background:none;border:1px solid #59677d;color:white;border-radius:5px;padding:5px 9px;cursor:pointer}.code pre{padding:20px;overflow:auto;color:#d1dced;font:11px/1.85 'DM Mono';margin:0;white-space:pre}
+.profile{background:#f4f1ff;border-radius:11px;padding:18px}.profile small{font:9px 'DM Mono';color:#8b72e5}.profile strong{display:block;font:800 27px Manrope;color:#765de0}.profile p{font-size:11px;color:#78849a}
+.explain{border-top:1px solid var(--line)}.explain div{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;padding:13px 0;border-bottom:1px solid var(--line)}.explain code{font:10px 'DM Mono';color:#795fe0;background:#f4f1ff;padding:6px;border-radius:5px;overflow-wrap:anywhere}.explain p{font-size:12px;color:#728096;margin:0}
+.sample{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:20px}.sample div{padding:16px;background:#172338;color:white;border-radius:9px}.sample div:last-child{background:#e9f8f5;color:#246e68}.sample small{font:9px 'DM Mono';color:#ac98ff}.sample pre{font:12px 'DM Mono';margin:10px 0 0;white-space:pre-wrap}
+.note{font-size:12px;color:#68778c;background:#f5f7fb;border-left:3px solid #9275f2;padding:13px 16px;margin-top:15px}.conclusion{text-align:center;max-width:760px;margin:auto}.conclusion h2{font:800 clamp(35px,5vw,52px)/1.2 Manrope;letter-spacing:-2px}.conclusion p{font-size:13px;color:#b4c0d0}
+.footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer p,.footer a{font-size:11px;color:#8490a2;text-decoration:none}.refs{padding-bottom:30px}.refs li{font-size:11px;color:#758297;margin:6px 0}.refs a{color:#795fe0}
+.toc{background:#f7f8fc;border:1px solid var(--line);border-radius:12px;padding:20px;margin:25px 0}.toc strong{font:700 14px Manrope}.toc ol{columns:2;margin:10px 0 0;padding-left:20px}.toc li{font-size:12px;margin:5px 0}.toc a{color:#725bd0;text-decoration:none}
+@media(max-width:800px){.top nav{gap:10px}.top nav a{font-size:10px}.hero-inner{grid-template-columns:1fr}.sequence-art{max-width:500px;width:100%;margin:auto}.cards,.apps{grid-template-columns:repeat(2,1fr)}.codegrid{grid-template-columns:1fr}.profile{display:grid;grid-template-columns:1fr 1fr;gap:5px 15px}}
+@media(max-width:600px){.top{padding:0 17px}.menu{display:block}.top nav{display:none;position:absolute;top:71px;left:0;right:0;background:white;padding:18px 22px;border-bottom:1px solid var(--line);flex-direction:column}.top nav.open{display:flex}.top nav a{font-size:13px}.wrap{width:calc(100% - 34px)}.hero-inner{padding-block:48px 25px}.hero h1{font-size:46px;letter-spacing:-2px}.sequence-art{height:250px}.step{width:48px;height:48px}.stats{grid-template-columns:1fr 1fr;row-gap:13px}.stats div:nth-child(2){border:0}.stats div{padding:4px 12px}.stats div:first-child{padding-left:0}.section{padding-block:57px}.head h2{font-size:30px}.two,.concepts,.interactive,.pros{grid-template-columns:1fr}.cards,.apps,.types{grid-template-columns:1fr}.flow{flex-wrap:wrap;justify-content:center}.flow span{min-width:40%;text-align:center}.explain div{grid-template-columns:1fr;gap:6px}.sample{grid-template-columns:1fr}.footer{display:block}.footer p{margin:8px 0}.code pre{font-size:10px;padding:14px}.toc ol{columns:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="#home">DS<b>/</b>NOTES</a><button class="menu" id="menu" aria-label="Toggle navigation">☰</button><nav id="nav"><a href="#intro">Introduction</a><a href="#concepts">How it works</a><a href="#types">Types</a><a href="#applications">Applications</a><a href="#python">Python</a></nav></header>
+<main id="home">
+<section class="hero"><div class="wrap hero-inner"><div><div class="eyebrow">MACHINE LEARNING · DEEP LEARNING GUIDE</div><h1>Understand data<br><span class="grad">that moves through time.</span></h1><p>A visual, beginner-friendly introduction to <strong>Recurrent Neural Networks (RNNs)</strong> — neural networks designed to learn patterns from sequential data such as text, speech, sensor readings and time series.</p><div class="actions"><a class="btn primary" href="#intro">Start learning ↓</a><a class="btn secondary" href="#python">Explore Python code</a></div><p class="hero-note">TY B.Sc. DATA SCIENCE · BEGINNER FRIENDLY · PYTHON IMPLEMENTATION</p></div>
+<div class="sequence-art" aria-label="RNN sequence diagram"><svg viewBox="0 0 500 300"><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#9e8af4"/></marker></defs><path d="M85 150 H155 M215 150 H285 M345 150 H415" marker-end="url(#arrow)"/><path d="M185 115 C185 35 315 35 315 115" marker-end="url(#arrow)" stroke="#54d4c8"/></svg><div class="step s1">x₁<small>time 1</small></div><div class="step s2">h₁<small>state 1</small></div><div class="step s3">h₂<small>state 2</small></div><div class="step s4">ŷ<small>output</small></div><div class="memory">↻ information carried forward</div></div></div></section>
+<div class="wrap stats"><div><strong>01</strong><span>sequence step at a time</span></div><div><strong>hₜ</strong><span>hidden memory state</span></div><div><strong>BPTT</strong><span>training through time</span></div><div><strong>AI</strong><span>sequence learning</span></div></div>
+<section class="section wrap" id="intro"><div class="head"><div><div class="eyebrow">01 / THE BIG IDEA</div><h2>What is a Recurrent Neural Network?</h2></div><span class="index">INTRODUCTION</span></div>
+<div class="two"><div class="prose"><p>A <b>Recurrent Neural Network (RNN)</b> is a type of artificial neural network built to process sequential data. Unlike a basic feedforward network, an RNN has a recurrent connection that allows information from an earlier step to influence the processing of a later step.</p><p>At each time step, the network receives the current input and a hidden state representing information carried from previous steps. It updates this hidden state and may produce an output. The same set of weights is reused across time steps.</p><div class="callout"><b>Simple analogy:</b> When reading a sentence, you use the words you have already read to understand the next word. An RNN works in a comparable way by carrying a learned state through a sequence.</div></div><div class="definition"><small>FORMAL DEFINITION</small><p>An RNN is a neural network that processes ordered inputs using recurrent connections and a hidden state, allowing information from previous time steps to influence the current computation.</p><footer>SEQUENCE INPUT → HIDDEN STATE → OUTPUT</footer></div></div>
+<div class="toc"><strong>On this page · Table of contents</strong><ol><li><a href="#intro">Introduction and objectives</a></li><li><a href="#concepts">Architecture and working</a></li><li><a href="#types">Types of RNNs</a></li><li><a href="#applications">Real-world applications</a></li><li><a href="#proscons">Advantages and limitations</a></li><li><a href="#python">Python implementation</a></li><li><a href="#conclusion">Conclusion and references</a></li></ol></div>
+<div class="sub"><h3>Objectives and importance</h3><p>Why do we need networks that understand order?</p></div><div class="cards"><article class="card"><span class="ico">↻</span><h3>Model sequential patterns</h3><p>Learn how earlier and later elements in a sequence relate to one another.</p></article><article class="card"><span class="ico">⌁</span><h3>Retain context</h3><p>Use a hidden state to carry information from previous time steps into current processing.</p></article><article class="card"><span class="ico">▥</span><h3>Handle variable-length data</h3><p>Process sequences such as sentences or sensor histories with different lengths.</p></article></div></section>
+<section class="section dark" id="concepts"><div class="wrap"><div class="head"><div><div class="eyebrow">02 / NETWORK ARCHITECTURE</div><h2>How does an RNN work?</h2></div><span class="index">CORE CONCEPTS</span></div>
+<div class="concepts"><article class="concept"><div class="eyebrow">01 · INPUT</div><h3>One element at a time</h3><p>The sequence is presented in order. At time t, the network receives the current input vector xₜ, such as a word representation or a measured value.</p><div class="formula">x₁, x₂, x₃, ... , xₜ</div></article>
+<article class="concept"><div class="eyebrow">02 · HIDDEN STATE</div><h3>A compact running memory</h3><p>The hidden state hₜ combines the current input with the previous hidden state hₜ₋₁. It is the mechanism through which past context can affect the present.</p><div class="formula">hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + bₕ)</div></article>
+<article class="concept"><div class="eyebrow">03 · OUTPUT</div><h3>Make a prediction</h3><p>An output layer transforms the hidden state into a prediction. Depending on the task, the model may output at every step or only at the end.</p><div class="formula">yₜ = g(Wᵧhₜ + bᵧ)</div></article>
+<article class="concept"><div class="eyebrow">04 · TRAINING</div><h3>Backpropagation through time</h3><p>During training, errors are propagated through the unrolled sequence to calculate gradients for the shared recurrent weights. An optimizer updates those weights.</p><div class="formula">θ ← θ − η · ∇θ L</div></article></div>
+<div class="sub"><h3>RNN processing workflow</h3></div><div class="flow"><span>1. Input xₜ</span><b>→</b><span>2. Update hₜ</span><b>→</b><span>3. Produce output</span><b>→</b><span>4. Move to next step</span></div>
+<div class="sub"><h3>Unrolling through time</h3><p>The recurrent cell is reused at each time step; the diagram shows the same operation repeated across a sequence.</p></div>
+<div class="sequence-demo"><div class="token">x₁<small>input</small></div><div class="token active">RNN<small>shared cell</small></div><div class="token">x₂<small>input</small></div><div class="token active">RNN<small>shared cell</small></div><div class="token">x₃<small>input</small></div><div class="token active">RNN<small>shared cell</small></div><div class="token">ŷ<small>prediction</small></div></div>
+</div></section>
+<section class="section wrap" id="types"><div class="head"><div><div class="eyebrow">03 / MODEL VARIANTS</div><h2>Types and sequence patterns</h2></div><span class="index">MODEL FAMILIES</span></div>
+<div class="types"><article class="type"><h3>One-to-one</h3><p>One input produces one output. This is the conventional non-sequential mapping and is included as a useful comparison.</p><small>IMAGE CLASSIFICATION EXAMPLE</small></article><article class="type"><h3>One-to-many</h3><p>One input is used to generate a sequence of outputs, often one element at a time.</p><small>IMAGE-TO-CAPTION GENERATION</small></article><article class="type"><h3>Many-to-one</h3><p>A sequence of inputs is processed to produce one final output.</p><small>SENTIMENT CLASSIFICATION</small></article><article class="type"><h3>Many-to-many</h3><p>A sequence is mapped to an output sequence. Inputs and outputs may be aligned at each step or have different lengths.</p><small>SEQUENCE LABELLING / TRANSLATION</small></article><article class="type"><h3>Vanilla RNN</h3><p>The basic recurrent cell uses a hidden state update, often with tanh activation. It can struggle to retain information over long sequences.</p><small>FOUNDATIONAL RECURRENT MODEL</small></article><article class="type"><h3>Long Short-Term Memory (LSTM)</h3><p>An RNN variant with a cell state and gates that regulate what information is kept, added or exposed.</p><small>LONGER-RANGE DEPENDENCIES</small></article><article class="type"><h3>Gated Recurrent Unit (GRU)</h3><p>A gated recurrent architecture with update and reset gates. It has a simpler state structure than a standard LSTM.</p><small>GATED SEQUENCE MODEL</small></article><article class="type"><h3>Bidirectional RNN</h3><p>Processes a sequence in forward and reverse directions, combining context from both sides. It is suited to tasks where the complete sequence is available.</p><small>CONTEXT FROM BOTH DIRECTIONS</small></article></div>
+<div class="interactive"><div><div class="eyebrow">INTERACTIVE EXAMPLE</div><h3>Step through a sequence</h3><p>Move through the words in a short sentence. The highlighted step represents the current input; the hidden state is updated as the sequence advances.</p><div class="demo-controls"><button id="prevStep" type="button">← Previous</button><button id="nextStep" type="button">Next step →</button></div><div class="demo-status" id="stepStatus" aria-live="polite">Step 1 of 5</div></div><div><div class="sequence-demo" id="wordSequence"><div class="token active">The<small>t = 1</small></div><div class="token">movie<small>t = 2</small></div><div class="token">was<small>t = 3</small></div><div class="token">very<small>t = 4</small></div><div class="token">good<small>t = 5</small></div></div><p style="text-align:center;font-size:10px;color:#aebbd0" id="stateText">Current input: “The” · hidden state updated</p></div></div>
+</section>
+<section class="section wrap" id="applications"><div class="head"><div><div class="eyebrow">04 / IN THE REAL WORLD</div><h2>Applications of RNNs</h2></div><span class="index">USE CASES</span></div>
+<div class="apps"><article><span>💬</span><h3>Natural language processing</h3><p>Language modelling, text classification, named-entity tagging and sequence labelling.</p><small>TEXT SEQUENCES</small></article><article><span>🎙️</span><h3>Speech recognition</h3><p>Model temporal patterns in audio features to support speech-to-text systems.</p><small>AUDIO SIGNALS</small></article><article><span>📈</span><h3>Time-series forecasting</h3><p>Learn patterns in historical measurements to predict future values, such as demand or sensor readings.</p><small>SEQUENTIAL NUMERIC DATA</small></article><article><span>🌍</span><h3>Machine translation</h3><p>Encoder-decoder recurrent architectures have been used to map a source-language sequence to a target-language sequence.</p><small>LANGUAGE CONVERSION</small></article><article><span>⌚</span><h3>Sensor and IoT data</h3><p>Analyze ordered readings from devices to detect patterns, events or unusual behaviour.</p><small>DEVICE MONITORING</small></article><article><span>🎬</span><h3>Video understanding</h3><p>Process features extracted from successive video frames to model changes over time.</p><small>TEMPORAL FEATURES</small></article></div></section>
+<section class="section soft" id="proscons"><div class="wrap"><div class="head"><div><div class="eyebrow">05 / BALANCED VIEW</div><h2>Advantages and disadvantages</h2></div><span class="index">TRADE-OFFS</span></div><div class="pros"><div><h3>＋ Advantages</h3><ul><li>Designed to process ordered and sequential data.</li><li>Shares parameters across time steps, making the same recurrent operation reusable.</li><li>Can accept sequences of varying lengths, subject to model and batching design.</li><li>Hidden states provide a way to carry contextual information forward.</li><li>Useful for text, audio, sensor data and time-series tasks.</li></ul></div><div><h3>− Disadvantages</h3><ul><li>Sequential computation can limit parallel processing across time steps.</li><li>Vanishing or exploding gradients can make long-term dependencies difficult to learn.</li><li>Basic RNNs may forget information from much earlier steps.</li><li>Training can be sensitive to sequence length, initialization and hyperparameters.</li><li>For many modern language tasks, Transformer architectures are often preferred.</li></ul></div></div><div class="callout"><b>Important concept:</b> LSTM and GRU architectures were developed partly to improve the handling of longer dependencies. They reduce some training difficulties but do not guarantee perfect long-term memory.</div></div></section>
+<section class="section wrap" id="python"><div class="head"><div><div class="eyebrow">06 / HANDS-ON PYTHON</div><h2>Build an RNN sentiment classifier</h2></div><span class="index">CODE LAB</span></div>
+<p style="color:#718096;font-size:13px">This complete example uses TensorFlow/Keras and the built-in IMDB movie-review dataset. It converts reviews to integer sequences, pads them to a common length, trains a simple SimpleRNN classifier, and evaluates it on held-out test data.</p>
+<div class="codegrid"><div class="code"><div class="codehead"><span>rnn_sentiment.py</span><button id="copy" type="button">Copy code ⧉</button></div><pre><code id="source"># Recurrent Neural Network for sentiment classification
+# Dataset: IMDB movie reviews (positive / negative)
+
+import tensorflow as tf
+from tensorflow.keras.datasets import imdb
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+from tensorflow.keras import Sequential
+from tensorflow.keras.layers import Embedding, SimpleRNN, Dense, Dropout
+
+# 1. Set reproducibility seed
+tf.keras.utils.set_random_seed(42)
+
+# 2. Dataset configuration
+vocab_size = 10000
+max_length = 200
+
+# 3. Load the IMDB dataset
+(X_train, y_train), (X_test, y_test) = imdb.load_data(
+    num_words=vocab_size
+)
+
+# 4. Make all review sequences the same length
+X_train = pad_sequences(
+    X_train, maxlen=max_length, padding="post", truncating="post"
+)
+X_test = pad_sequences(
+    X_test, maxlen=max_length, padding="post", truncating="post"
+)
+
+# 5. Build the recurrent neural network
+model = Sequential([
+    Embedding(input_dim=vocab_size, output_dim=64,
+              input_length=max_length),
+    SimpleRNN(64, activation="tanh"),
+    Dropout(0.3),
+    Dense(1, activation="sigmoid")
+])
+
+# 6. Configure learning
+model.compile(
+    optimizer="adam",
+    loss="binary_crossentropy",
+    metrics=["accuracy"]
+)
+
+# 7. Train the model
+history = model.fit(
+    X_train, y_train,
+    epochs=5,
+    batch_size=64,
+    validation_split=0.2
+)
+
+# 8. Evaluate on the separate test set
+test_loss, test_accuracy = model.evaluate(X_test, y_test)
+print(f"Test loss: {test_loss:.4f}")
+print(f"Test accuracy: {test_accuracy:.4f}")
+
+# 9. Predict sentiment for one test review
+probability = model.predict(X_test[:1], verbose=0)[0][0]
+sentiment = "Positive" if probability >= 0.5 else "Negative"
+print("Predicted sentiment:", sentiment)
+print(f"Positive-class probability: {probability:.3f}")</code></pre></div>
+<aside class="profile"><small>MODEL</small><strong>SimpleRNN</strong><p>Basic recurrent neural network</p><small>VOCABULARY</small><strong>10,000</strong><p>Most frequent word IDs</p><small>HIDDEN UNITS</small><strong>64</strong><p>Recurrent state dimensions</p><small>OUTPUT</small><strong>0–1</strong><p>Positive sentiment probability</p></aside></div>
+<div class="sub"><h3>Line-by-line code explanation</h3><p>Understand the role of each important statement.</p></div><div class="explain">
+<div><code>imdb.load_data(num_words=10000)</code><p>Loads preprocessed movie reviews as integer-encoded word sequences. The target label is binary: negative or positive.</p></div>
+<div><code>pad_sequences(...)</code><p>Pads or truncates each review to 200 tokens so the model receives a consistent sequence length in each batch.</p></div>
+<div><code>Embedding(..., output_dim=64)</code><p>Learns a 64-dimensional vector representation for each word ID. This converts integer tokens into dense vectors.</p></div>
+<div><code>SimpleRNN(64, activation="tanh")</code><p>Processes the embedded sequence recurrently and maintains a hidden state with 64 units. By default, it returns the final output state.</p></div>
+<div><code>Dropout(0.3)</code><p>Randomly sets a fraction of activations to zero during training to help reduce overfitting.</p></div>
+<div><code>Dense(1, activation="sigmoid")</code><p>Produces one value between 0 and 1, interpreted as the model's estimated probability of the positive class.</p></div>
+<div><code>model.compile(...)</code><p>Configures the Adam optimizer, binary cross-entropy loss and accuracy metric for binary classification.</p></div>
+<div><code>model.fit(...)</code><p>Trains the network for five epochs and uses 20% of the training data for validation.</p></div>
+<div><code>model.evaluate(X_test, y_test)</code><p>Measures loss and accuracy on test reviews that were not used for fitting the model.</p></div>
+<div><code>model.predict(X_test[:1])</code><p>Predicts the positive-class probability for the first test review; a threshold of 0.5 converts it into a label.</p></div></div>
+<div class="sample"><div><small>SAMPLE INPUT</small><pre>Review text:
+"The movie was wonderful
+and the acting was great."</pre></div><div><small>ILLUSTRATIVE OUTPUT FORMAT</small><pre>Test accuracy: depends on training
+Predicted sentiment: Positive
+Positive-class probability: 0.xxx</pre></div></div>
+<div class="note"><b>Important:</b> The displayed output is illustrative, not a claimed execution result. The exact accuracy and prediction probability depend on training, software versions and the selected review. The IMDB dataset supplied by Keras is already integer-encoded; this example predicts on a held-out encoded review rather than implementing a separate text tokenizer.</div>
+<div class="sub"><h3>How to install and run</h3></div><div class="code" style="margin-top:14px"><div class="codehead">TERMINAL</div><pre>python -m pip install tensorflow
+python rnn_sentiment.py</pre></div>
+<div class="sub"><h3>Understanding the RNN equations</h3></div><div class="concepts"><article class="concept" style="background:#f7f8fc;border-color:#e7ebf1;color:#172338"><h3>Hidden state update</h3><p style="color:#68778c">The current input and previous state are combined before applying a non-linear activation.</p><div class="formula">hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + bₕ)</div></article><article class="concept" style="background:#f7f8fc;border-color:#e7ebf1;color:#172338"><h3>Output prediction</h3><p style="color:#68778c">For binary classification, a sigmoid layer maps a score to a value between zero and one.</p><div class="formula">ŷ = σ(Wᵧhₜ + bᵧ)</div></article></div>
+</section>
+<section class="section dark" id="conclusion"><div class="wrap conclusion"><div class="eyebrow">07 / CONCLUSION</div><h2>Learning from the past<br><span class="grad">to understand the next step.</span></h2><p>Recurrent Neural Networks extend neural-network learning to sequential data by carrying a hidden state from one time step to the next. Their core ideas — sequence inputs, shared recurrent weights, hidden states and backpropagation through time — form an important foundation in deep learning. LSTM and GRU models improve the basic recurrent design, while newer architectures such as Transformers are widely used for many sequence tasks today.</p><a class="btn primary" href="#home">Back to top ↑</a></div></section>
+</main>
+<footer class="wrap footer"><a class="brand" href="#home">DS<b>/</b>NOTES</a><p>TY B.Sc. Data Science · Deep Learning Study Guide</p><a href="#references">References ↓</a></footer>
+<section class="wrap refs" id="references"><h3>References & further reading</h3><ol>
+<li>Elman, J. L. (1990). Finding structure in time. <i>Cognitive Science</i>, 14(2), 179–211.</li>
+<li>Hochreiter, S., & Schmidhuber, J. (1997). Long short-term memory. <i>Neural Computation</i>, 9(8), 1735–1780.</li>
+<li>Cho, K. et al. (2014). Learning phrase representations using RNN encoder–decoder for statistical machine translation. <a href="https://arxiv.org/abs/1406.1078" target="_blank" rel="noopener">arXiv:1406.1078</a>.</li>
+<li>Goodfellow, I., Bengio, Y., & Courville, A. (2016). <i>Deep Learning</i>. MIT Press. <a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener">Online book</a>.</li>
+<li>TensorFlow documentation. <a href="https://www.tensorflow.org/api_docs/python/tf/keras/layers/SimpleRNN" target="_blank" rel="noopener">SimpleRNN layer</a>.</li>
+<li>TensorFlow tutorial. <a href="https://www.tensorflow.org/text/tutorials/text_classification_rnn" target="_blank" rel="noopener">Text classification with an RNN</a>.</li>
+<li>TensorFlow documentation. <a href="https://www.tensorflow.org/api_docs/python/tf/keras/datasets/imdb" target="_blank" rel="noopener">IMDB movie reviews dataset</a>.</li>
+</ol><p style="font-size:10px;color:#9aa4b3">Educational material for academic learning. Verify library versions and cite sources according to your institution's guidelines.</p></section>
+<script>
+const menu=document.getElementById('menu'),nav=document.getElementById('nav');
+menu.addEventListener('click',()=>nav.classList.toggle('open'));
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+const words=['The','movie','was','very','good'];let current=0;
+function renderStep(){const nodes=document.querySelectorAll('#wordSequence .token');nodes.forEach((node,i)=>node.classList.toggle('active',i===current));document.getElementById('stepStatus').textContent=`Step ${current+1} of ${words.length}`;document.getElementById('stateText').textContent=`Current input: “${words[current]}” · hidden state updated`;}
+document.getElementById('prevStep').addEventListener('click',()=>{current=(current-1+words.length)%words.length;renderStep()});
+document.getElementById('nextStep').addEventListener('click',()=>{current=(current+1)%words.length;renderStep()});
+document.getElementById('copy').addEventListener('click',async e=>{const btn=e.currentTarget;try{await navigator.clipboard.writeText(document.getElementById('source').innerText);btn.textContent='Copied ✓'}catch{btn.textContent='Select code to copy'}setTimeout(()=>btn.textContent='Copy code ⧉',1700)});
+</script>
+</body>
+</html>
